@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grocery Demand Forecaster</title>
+<style>
+  :root { --ink:#1d2330; --muted:#6b7280; --line:#e5e7eb; --bg:#f7f7f5; --card:#fff; --accent:#d1495b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:22px 32px 14px; display:flex; align-items:baseline; gap:18px; flex-wrap:wrap; border-bottom:1px solid var(--line); background:#fff; }
+  header h1 { margin:0; font-size:24px; font-weight:700; letter-spacing:-0.01em; }
+  header .sub { color:var(--muted); font-size:15px; }
+  main { display:grid; grid-template-columns: 1fr 380px; gap:20px; padding:20px 32px 32px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+  .card h2 { margin:0 0 12px; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:end; margin-bottom:14px; }
+  label.ctl { display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--muted); font-weight:600; }
+  select, input[type=text] { font:inherit; font-size:15px; padding:8px 10px; border:1px solid #cfd4dc; border-radius:8px; background:#fff; color:var(--ink); min-width:150px; }
+  input[type=text] { min-width:220px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 6px; }
+  .chip { display:flex; align-items:center; gap:7px; border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer; user-select:none; background:#fff; }
+  .chip.off { opacity:.38; }
+  .sw { width:12px; height:12px; border-radius:3px; }
+  .title-row { display:flex; justify-content:space-between; align-items:baseline; margin:6px 0 2px; }
+  .series-title { font-size:20px; font-weight:700; }
+  .series-meta { color:var(--muted); font-size:14px; }
+  svg text { font-family: Inter, system-ui, sans-serif; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:right; padding:7px 6px; border-bottom:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:600; font-size:12px; }
+  tr.best td { font-weight:700; }
+  .mae-row { display:grid; grid-template-columns: 1fr auto; gap:4px 12px; font-size:14px; margin-top:4px; }
+  .bar { height:16px; border-radius:4px; background:var(--accent); }
+  .imp { display:grid; grid-template-columns: 90px 1fr 44px; gap:6px 10px; align-items:center; font-size:13px; }
+  .note { color:var(--muted); font-size:12px; margin-top:10px; line-height:1.5; }
+  .side { display:flex; flex-direction:column; gap:20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Grocery Demand Forecaster</h1>
+  <span class="sub">Walmart M5 · FOODS · Texas stores · 28-day test window <b id="win"></b></span>
+</header>
+<main>
+  <section class="card">
+    <div class="controls">
+      <label class="ctl">Store
+        <select id="store"><option>TX_1</option><option>TX_2</option><option>TX_3</option></select>
+      </label>
+      <label class="ctl">Item (top sellers)
+        <select id="item"></select>
+      </label>
+      <label class="ctl">Search item
+        <input type="text" id="search" placeholder="e.g. FOODS_3_090">
+      </label>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="title-row"><span class="series-title" id="stitle"></span><span class="series-meta" id="smeta"></span></div>
+    <svg id="chart" width="100%" viewBox="0 0 1000 380" preserveAspectRatio="none"></svg>
+    <div class="note">Gray: the 8 weeks of history the models see last. Black: actual sales in the test window (never used for training or tuning). Colored lines: each model's 28-day forecast made on Apr 24, 2016.</div>
+    <div style="margin-top:18px; border-top:1px solid var(--line); padding-top:14px">
+      <h2 style="margin:0 0 10px; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--muted)">What the TFT looks at (weights on past inputs)</h2>
+      <div class="imp" id="imp" style="grid-template-columns: 90px 1fr 44px 90px 1fr 44px"></div>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="card">
+      <h2>Error on this series (MAE, units/day)</h2>
+      <div id="maes"></div>
+    </div>
+    <div class="card">
+      <h2>Leaderboard · all 4,311 series</h2>
+      <table id="board"></table>
+    </div>
+  </aside>
+</main>
+<script>
+const D = /*__DATA__*/null;
+const COLORS = {tft:"#d1495b", lstm:"#2e86ab", mlp:"#7b5ea7", lgbm:"#3b8b5a", ma28:"#e09f3e", snaive:"#9aa0a6"};
+const on = new Set(["tft","lstm","lgbm","ma28"]);
+const $ = id => document.getElementById(id);
+$("win").textContent = `${D.dates[56]} to ${D.dates[D.dates.length-1]}`;
+
+function chips(){
+  $("chips").innerHTML = "";
+  D.models.forEach(m => {
+    const c = document.createElement("div");
+    c.className = "chip" + (on.has(m.key) ? "" : " off");
+    c.dataset.key = m.key;
+    c.innerHTML = `<span class="sw" style="background:${COLORS[m.key]}"></span>${m.label}`;
+    c.onclick = () => { on.has(m.key) ? on.delete(m.key) : on.add(m.key); chips(); draw(); };
+    $("chips").appendChild(c);
+  });
+}
+function fillItems(){
+  const st = $("store").value;
+  const list = D.series.filter(s => s.store === st);
+  $("item").innerHTML = list.map(s => `<option value="${s.id}">${s.item}</option>`).join("");
+}
+function current(){ return D.series.find(s => s.id === $("item").value) || D.series[0]; }
+
+function draw(){
+  const s = current();
+  const svg = $("chart"), W = 1000, H = 380, L = 56, R = 16, T = 16, B = 40;
+  const n = s.hist.length + s.actual.length;
+  let ymax = Math.max(...s.hist, ...s.actual);
+  D.models.forEach(m => { if (on.has(m.key)) ymax = Math.max(ymax, ...s.f[m.key]); });
+  ymax = Math.max(1, ymax * 1.08);
+  const raw = ymax / 5, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(v => v >= raw);
+  const nt = Math.ceil(ymax / step); ymax = nt * step;
+  const x = i => L + (W - L - R) * i / (n - 1), y = v => T + (H - T - B) * (1 - v / ymax);
+  const path = (arr, off) => arr.map((v, i) => `${i ? "L" : "M"}${x(i + off).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  let g = "";
+  for (let k = 0; k <= nt; k++) {
+    const v = step * k;
+    g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/>`;
+    g += `<text x="${L-8}" y="${y(v)+4}" font-size="12" fill="#8a909a" text-anchor="end">${step < 1 ? v.toFixed(1) : Math.round(v)}</text>`;
+  }
+  for (let i = 0; i < n; i += 14) g += `<text x="${x(i)}" y="${H-14}" font-size="12" fill="#8a909a" text-anchor="middle">${D.dates[i].slice(5)}</text>`;
+  g += `<rect x="${x(56)}" y="${T}" width="${x(n-1)-x(56)}" height="${H-T-B}" fill="#fbf3f4"/>`;
+  g += `<line x1="${x(56)}" x2="${x(56)}" y1="${T}" y2="${H-B}" stroke="#c9ccd1" stroke-dasharray="4 4"/>`;
+  g += `<text x="${x(56)+8}" y="${T+16}" font-size="12" fill="#a0525f" font-weight="600">forecast window</text>`;
+  g += `<path d="${path(s.hist, 0)}" fill="none" stroke="#b5b9c0" stroke-width="2"/>`;
+  g += `<path d="${path([s.hist[55], ...s.actual], 55)}" fill="none" stroke="#1d2330" stroke-width="2.5"/>`;
+  D.models.forEach(m => { if (on.has(m.key))
+    g += `<path d="${path(s.f[m.key], 56)}" fill="none" stroke="${COLORS[m.key]}" stroke-width="${m.key==='tft'?3:2.2}" stroke-linejoin="round"/>`; });
+  svg.innerHTML = g;
+  $("stitle").textContent = s.item === "All FOODS items" ? s.id : `${s.item} · ${s.store}`;
+  const mean = s.hist.reduce((a, b) => a + b, 0) / s.hist.length;
+  $("smeta").textContent = `${s.dept} · avg ${mean.toFixed(1)} units/day over last 8 weeks`;
+  const maes = D.models.map(m => ({m, v: s.f[m.key].reduce((a, p, i) => a + Math.abs(p - s.actual[i]), 0) / s.actual.length}))
+                       .sort((a, b) => a.v - b.v);
+  const mx = Math.max(...maes.map(r => r.v));
+  $("maes").innerHTML = maes.map((r, k) => `<div class="mae-row"><span>${r.m.label}</span><b>${r.v.toFixed(2)}</b></div>
+     <div class="bar" style="width:${(100*r.v/mx).toFixed(1)}%;background:${COLORS[r.m.key]}"></div>`).join("");
+}
+function board(){
+  const rows = [...D.board].sort((a, b) => a.WRMSSE_L12 - b.WRMSSE_L12);
+  $("board").innerHTML = `<tr><th>Model</th><th>WRMSSE</th><th>MAE</th><th>RMSE</th><th>MAPE*</th></tr>` +
+    rows.map((r, i) => `<tr class="${i===0?"best":""}"><td><span class="sw" style="display:inline-block;margin-right:6px;background:${COLORS[r.key]}"></span>${r.label}</td>
+      <td>${r.WRMSSE_L12.toFixed(3)}</td><td>${r.MAE.toFixed(3)}</td><td>${r.RMSE.toFixed(2)}</td><td>${r["MAPE_store_dept_%"].toFixed(1)}%</td></tr>`).join("");
+  $("board").insertAdjacentHTML("afterend", `<div class="note">*MAPE on store × department daily totals (item-level MAPE is undefined: 52% of test item-days are zero). Lower is better everywhere.</div>`);
+}
+function imp(){
+  const p = (D.importance || {}).past || {};
+  const rows = Object.entries(p).sort((a, b) => b[1] - a[1]);
+  const mx = Math.max(...rows.map(r => r[1]), 1e-9);
+  $("imp").innerHTML = rows.map(([k, v]) => `<span>${k.replace("_", " ")}</span><div class="bar" style="width:${(100*v/mx).toFixed(1)}%"></div><span>${(100*v).toFixed(0)}%</span>`).join("");
+}
+$("store").onchange = () => { fillItems(); draw(); };
+$("item").onchange = draw;
+$("search").oninput = e => {
+  const q = e.target.value.trim().toUpperCase();
+  if (!q) return;
+  const hit = D.series.find(s => s.store === $("store").value && s.item.includes(q));
+  if (hit) { $("item").value = hit.id; draw(); }
+};
+chips(); fillItems(); board(); imp(); draw();
+</script>
+</body>
+</html>
