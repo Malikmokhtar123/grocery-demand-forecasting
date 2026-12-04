@@ -1,0 +1,486 @@
+{
+  "dataset": {
+    "series": 4311,
+    "days": 1941,
+    "rows": 8367651,
+    "items": 1437,
+    "stores": [
+      "TX_1",
+      "TX_2",
+      "TX_3"
+    ],
+    "depts": [
+      "FOODS_1",
+      "FOODS_2",
+      "FOODS_3"
+    ],
+    "zero_share_all": 0.6329672449293117,
+    "zero_share_test": 0.5166848924677735,
+    "mean_daily_units": 1.7868326902389526,
+    "date_range": [
+      "2011-01-29",
+      "2016-05-22"
+    ]
+  },
+  "main": [
+    {
+      "key": "seasonal_naive",
+      "label": "Seasonal naive",
+      "deep": false,
+      "WRMSSE": 1.0754790245437345,
+      "MAE": 1.4042399840938462,
+      "RMSE": 3.001094729070293,
+      "MAPE": 18.03418458254516,
+      "WAPE": 78.58821893038458,
+      "MAPE_store": 12.35918820781754,
+      "train": "none",
+      "params": null,
+      "seeds": 1
+    },
+    {
+      "key": "moving_avg_28",
+      "label": "Moving average (28d)",
+      "deep": false,
+      "WRMSSE": 0.8483041465006724,
+      "MAE": 1.1966398261316755,
+      "RMSE": 2.4759258590616313,
+      "MAPE": 16.712408151137268,
+      "WAPE": 66.96988670176522,
+      "MAPE_store": 12.369690656309277,
+      "train": "none",
+      "params": null,
+      "seeds": 1
+    },
+    {
+      "key": "lightgbm",
+      "label": "LightGBM (direct, lag \u2265 28)",
+      "deep": false,
+      "WRMSSE": 0.8409456787514973,
+      "MAE": 1.2232329554215948,
+      "RMSE": 2.5715959889816604,
+      "MAPE": 11.541725510728282,
+      "WAPE": 68.45816982313553,
+      "MAPE_store": 8.567171941754417,
+      "train": "2.2 min",
+      "params": null,
+      "seeds": 1
+    },
+    {
+      "key": "lightgbm_recursive",
+      "label": "LightGBM (recursive)",
+      "deep": false,
+      "WRMSSE": 0.820388878711426,
+      "MAE": 1.2345994498429196,
+      "RMSE": 2.383898203972526,
+      "MAPE": 12.176492993551967,
+      "WAPE": 69.09429510241284,
+      "MAPE_store": 8.406594659039461,
+      "train": "9.4 min",
+      "params": null,
+      "seeds": 1
+    },
+    {
+      "key": "mlp",
+      "label": "MLP",
+      "deep": true,
+      "seeds": 3,
+      "WRMSSE": 0.8503677866504198,
+      "WRMSSE_std": 0.0050836336785607065,
+      "MAE": 1.1923749445227318,
+      "MAE_std": 0.0030329782213738316,
+      "RMSE": 2.4017974108388156,
+      "RMSE_std": 0.022885365321349598,
+      "MAPE": 15.259567310856427,
+      "WAPE": 66.73120282052525,
+      "MAPE_store": 10.919500725399594,
+      "train": "11 s",
+      "train_seconds": 10.837439934412638,
+      "predict_seconds": 0.04927213986714681,
+      "params": 202542,
+      "epochs": [
+        6,
+        8,
+        10
+      ],
+      "segments": {
+        "intermittent": {
+          "series": 2777,
+          "MAE": 0.7248115208389075,
+          "RMSE": 1.3807477850269838,
+          "WAPE_%": 103.05261499451461
+        },
+        "regular": {
+          "series": 1534,
+          "MAE": 2.0405043722292544,
+          "RMSE": 3.6321746235835186,
+          "WAPE_%": 54.43846045615478
+        }
+      }
+    },
+    {
+      "key": "lstm",
+      "label": "LSTM encoder-decoder",
+      "deep": true,
+      "seeds": 3,
+      "WRMSSE": 0.8404317167894172,
+      "WRMSSE_std": 0.008316908973215086,
+      "MAE": 1.1854033056560034,
+      "MAE_std": 0.0043991692183221725,
+      "RMSE": 2.4408574691223737,
+      "RMSE_std": 0.07119214549096066,
+      "MAPE": 15.426704832246058,
+      "WAPE": 66.34103540771257,
+      "MAPE_store": 12.715597272106981,
+      "train": "10.2 min",
+      "train_seconds": 610.8771935304006,
+      "predict_seconds": 0.9268831411997477,
+      "params": 147907,
+      "epochs": [
+        10,
+        15,
+        15
+      ],
+      "segments": {
+        "intermittent": {
+          "series": 2777,
+          "MAE": 0.7201029781690289,
+          "RMSE": 1.3809936568004335,
+          "WAPE_%": 102.38316145936297
+        },
+        "regular": {
+          "series": 1534,
+          "MAE": 2.0222256130656056,
+          "RMSE": 3.6197352808571845,
+          "WAPE_%": 53.9508028350977
+        }
+      }
+    },
+    {
+      "key": "tft",
+      "label": "Temporal Fusion Transformer",
+      "deep": true,
+      "seeds": 3,
+      "WRMSSE": 0.8419951079343697,
+      "WRMSSE_std": 0.005387501590299644,
+      "MAE": 1.1792562474556434,
+      "MAE_std": 0.0050758362397538975,
+      "RMSE": 2.4024001234700085,
+      "RMSE_std": 0.015801996228547097,
+      "MAPE": 16.29985068995869,
+      "WAPE": 65.99701560974376,
+      "MAPE_store": 14.095559499903088,
+      "train": "15.7 min",
+      "train_seconds": 943.9821592171987,
+      "predict_seconds": 3.5596301555633545,
+      "params": 211880,
+      "epochs": [
+        10,
+        10,
+        9
+      ],
+      "segments": {
+        "intermittent": {
+          "series": 2777,
+          "MAE": 0.7216467137434153,
+          "RMSE": 1.3610109574927756,
+          "WAPE_%": 102.60264746810692
+        },
+        "regular": {
+          "series": 1534,
+          "MAE": 2.0181593598819947,
+          "RMSE": 3.5966969542993805,
+          "WAPE_%": 53.8423195766674
+        }
+      }
+    }
+  ],
+  "ablations": [
+    {
+      "tag": "lstm_L28_s0",
+      "WRMSSE": 0.8559803788839844,
+      "MAE": 1.2009109659185713,
+      "RMSE": 2.4474256260346934,
+      "MAPE": 15.159931268234775,
+      "val_WRMSSE": 0.7979215482253891,
+      "train_seconds": 89.8752908706665
+    },
+    {
+      "tag": "lstm_L56_s0",
+      "WRMSSE": 0.8514429726376926,
+      "MAE": 1.1973609829925442,
+      "RMSE": 2.4515927314587693,
+      "MAPE": 15.71643217611737,
+      "val_WRMSSE": 0.7952493610877557,
+      "train_seconds": 151.0387897491455
+    },
+    {
+      "tag": "lstm_mse_s0",
+      "WRMSSE": 0.8367333792960834,
+      "MAE": 1.1740907311244382,
+      "RMSE": 2.4381227860286496,
+      "MAPE": 17.135080439933624,
+      "val_WRMSSE": 0.7768669973775394,
+      "train_seconds": 408.5855395793915
+    },
+    {
+      "tag": "lstm_poisson_s0",
+      "WRMSSE": 0.8360300400413241,
+      "MAE": 1.1975934368816434,
+      "RMSE": 2.3966129973331967,
+      "MAPE": 13.536132231562695,
+      "val_WRMSSE": 0.7863863056011039,
+      "train_seconds": 388.4880037307739
+    },
+    {
+      "tag": "tft_nocal_s0",
+      "WRMSSE": 0.8556652306231319,
+      "MAE": 1.1988301980080347,
+      "RMSE": 2.4741032443440356,
+      "MAPE": 17.50654409581237,
+      "val_WRMSSE": 0.8015511156391041,
+      "train_seconds": 1549.677608013153
+    },
+    {
+      "tag": "tft_noids_s0",
+      "WRMSSE": 0.8396299964112822,
+      "MAE": 1.178768649824924,
+      "RMSE": 2.41679019096869,
+      "MAPE": 16.298123715817006,
+      "val_WRMSSE": 0.7762756800040549,
+      "train_seconds": 1558.5640623569489
+    },
+    {
+      "tag": "tft_noprice_s0",
+      "WRMSSE": 0.8458601677581822,
+      "MAE": 1.186038532276296,
+      "RMSE": 2.4077623273854294,
+      "MAPE": 15.158236014124727,
+      "val_WRMSSE": 0.7806429930695384,
+      "train_seconds": 718.0336019992828
+    }
+  ],
+  "segments": {
+    "tft_s0": {
+      "intermittent": {
+        "series": 2777,
+        "MAE": 0.7216467137434153,
+        "RMSE": 1.3610109574927756,
+        "WAPE_%": 102.60264746810692
+      },
+      "regular": {
+        "series": 1534,
+        "MAE": 2.0181593598819947,
+        "RMSE": 3.5966969542993805,
+        "WAPE_%": 53.8423195766674
+      }
+    },
+    "mlp_s0": {
+      "intermittent": {
+        "series": 2777,
+        "MAE": 0.7248115208389075,
+        "RMSE": 1.3807477850269838,
+        "WAPE_%": 103.05261499451461
+      },
+      "regular": {
+        "series": 1534,
+        "MAE": 2.0405043722292544,
+        "RMSE": 3.6321746235835186,
+        "WAPE_%": 54.43846045615478
+      }
+    },
+    "lstm_L56_s0": {
+      "intermittent": {
+        "series": 2777,
+        "MAE": 0.7280300119379365,
+        "RMSE": 1.3777974033860674,
+        "WAPE_%": 103.5102152320324
+      },
+      "regular": {
+        "series": 1534,
+        "MAE": 2.046990778702222,
+        "RMSE": 3.668000274898711,
+        "WAPE_%": 54.611510799534045
+      }
+    },
+    "lstm_mse_s0": {
+      "intermittent": {
+        "series": 2777,
+        "MAE": 0.7109440256148714,
+        "RMSE": 1.366705304236538,
+        "WAPE_%": 101.0809553213808
+      },
+      "regular": {
+        "series": 1534,
+        "MAE": 2.012525151724221,
+        "RMSE": 3.6502380121563993,
+        "WAPE_%": 53.69200496711641
+      }
+    },
+    "lstm_poisson_s0": {
+      "intermittent": {
+        "series": 2777,
+        "MAE": 0.7350898218299419,
+        "RMSE": 1.365542906808055,
+        "WAPE_%": 104.51396841450557
+      },
+      "regular": {
+        "series": 1534,
+        "MAE": 2.034863670909398,
+        "RMSE": 3.572952714917111,
+        "WAPE_%": 54.287972616028014
+      }
+    },
+    "tft_noprice_s0": {
+      "intermittent": {
+        "series": 2777,
+        "MAE": 0.7250349915288585,
+        "RMSE": 1.3761333568000547,
+        "WAPE_%": 103.08438772206097
+      },
+      "regular": {
+        "series": 1534,
+        "MAE": 2.020593181986618,
+        "RMSE": 3.586636765873421,
+        "WAPE_%": 53.90725133089593
+      }
+    },
+    "lstm_L28_s0": {
+      "intermittent": {
+        "series": 2777,
+        "MAE": 0.7306759411806293,
+        "RMSE": 1.37420620334592,
+        "WAPE_%": 103.88640948351772
+      },
+      "regular": {
+        "series": 1534,
+        "MAE": 2.0521773698933203,
+        "RMSE": 3.6626145989337755,
+        "WAPE_%": 54.749883470184294
+      }
+    },
+    "lstm_s0": {
+      "intermittent": {
+        "series": 2777,
+        "MAE": 0.7210762122706412,
+        "RMSE": 1.3671631025522049,
+        "WAPE_%": 102.5215344243193
+      },
+      "regular": {
+        "series": 1534,
+        "MAE": 2.0430996895781277,
+        "RMSE": 3.8292612868612563,
+        "WAPE_%": 54.507700729682576
+      }
+    },
+    "tft_noids_s0": {
+      "intermittent": {
+        "series": 2777,
+        "MAE": 0.7204073365184503,
+        "RMSE": 1.3755906862272445,
+        "WAPE_%": 102.4264346730213
+      },
+      "regular": {
+        "series": 1534,
+        "MAE": 2.0085400755433573,
+        "RMSE": 3.6040352821269757,
+        "WAPE_%": 53.585687423748595
+      }
+    },
+    "tft_nocal_s0": {
+      "intermittent": {
+        "series": 2777,
+        "MAE": 0.7255436586195203,
+        "RMSE": 1.3633169486670176,
+        "WAPE_%": 103.1567092461362
+      },
+      "regular": {
+        "series": 1534,
+        "MAE": 2.055620758556864,
+        "RMSE": 3.7199042167428953,
+        "WAPE_%": 54.84174937360831
+      }
+    }
+  },
+  "tft_importance": {
+    "static": {
+      "item": 0.2604885399341583,
+      "dept": 0.08656339347362518,
+      "store": 0.14150768518447876,
+      "volume": 0.5114409327507019
+    },
+    "past": {
+      "sales": 0.8560939431190491,
+      "snap": 0.016217419877648354,
+      "price_rel": 0.023565787822008133,
+      "price_chg": 0.018450461328029633,
+      "on_sale": 0.019544316455721855,
+      "weekday": 0.018279824405908585,
+      "month": 0.02593572996556759,
+      "event": 0.021911412477493286
+    },
+    "future": {
+      "snap": 0.2586137354373932,
+      "price_rel": 0.22263476252555847,
+      "price_chg": 0.2968822121620178,
+      "on_sale": 0.03371766582131386,
+      "weekday": 0.08957559615373611,
+      "month": 0.04328441247344017,
+      "event": 0.055291712284088135
+    }
+  },
+  "lightgbm_importance": {
+    "item": 3201651.1032600403,
+    "dept": 14120.737979888916,
+    "store": 16578.456912994385,
+    "wday": 513579.2056732178,
+    "month": 195019.3886833191,
+    "mday": 154695.0255393982,
+    "event": 55494.778118133545,
+    "snap": 137989.76221084595,
+    "price": 49220.055335998535,
+    "price_rel": 39861.93312835693,
+    "price_chg_wk": 190001.8062400818,
+    "age": 72973.88680648804,
+    "lag1": 1942328.6090126038,
+    "lag2": 164037.7153892517,
+    "lag3": 54982.129722595215,
+    "lag4": 18709.43173599243,
+    "lag5": 15590.633575439453,
+    "lag6": 31587.44345855713,
+    "lag7": 46645.527797698975,
+    "lag14": 36320.21505355835,
+    "lag21": 53944.03559875488,
+    "lag28": 59192.35743713379,
+    "rmean1_7": 49108985.188323975,
+    "rmean28_7": 56764.302169799805,
+    "rmean1_14": 23755364.20585251,
+    "rmean28_14": 78636.80518341064,
+    "rmean1_28": 1430968.6593399048,
+    "rmean28_28": 118779.53022003174,
+    "rmean1_56": 1166404.3704833984,
+    "rmean28_56": 315743.8627319336
+  },
+  "headline": "LightGBM still wins overall. The TFT is the best neural model",
+  "table_note": "WRMSSE: the M5 weighted, scaled error at item level. MAE and RMSE: units per item per day. MAPE: on store x dept daily totals, since item-level MAPE breaks on zero sales. Train time: 2 shared CPU cores, one seed each.",
+  "analysis_title": "Demand rose 8% in the test month and the neural nets came in low",
+  "analysis_cards": [
+    {
+      "title": "Under-forecasting",
+      "html": "Sales in the test month were 8% above the month before. The MLP, LSTM and TFT came in 12 to 13% low. LightGBM was 6% high."
+    },
+    {
+      "title": "Steady vs. sparse items",
+      "html": "On the 1,534 steady sellers the TFT had the lowest MAE (2.02 vs. 2.06 for LightGBM). On the 2,777 mostly-zero items, the 28-day average did as well as anything."
+    },
+    {
+      "title": "What the TFT looks at",
+      "html": "86% of its weight on past inputs goes to recent sales. For the forecast days it leans on price changes (30%), SNAP days (26%) and price level (22%)."
+    }
+  ],
+  "takeaway_title": "A tuned LightGBM is still the model to beat here",
+  "takeaways": [
+    "Recursive LightGBM had the best WRMSSE (0.820). The TFT and LSTM tied at 0.844, about 3% behind",
+    "The TFT had the lowest MAE of any model and won on steady sellers, but all three neural models under-forecast a month when demand went up",
+    "Next steps: retrain on the most recent weeks, finish the ablations and extra seeds, and try blending the TFT with LightGBM"
+  ]
+}
