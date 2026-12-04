@@ -100,8 +100,26 @@ python src/report_tables.py
 Or run every experiment in the report (3 seeds per neural model plus all ablations, about 3 hours on 2 cores):
 
 ```
-bash run_all.sh
+bash run_all.sh               # runs every step whose outputs are not all there
+DRY_RUN=1 bash run_all.sh     # prints which steps would run or be skipped, runs nothing
+FORCE=1 bash run_all.sh       # reruns every step
 ```
+
+### What is committed and what the pipeline rebuilds
+
+| Path | In the repo | Made by |
+| --- | --- | --- |
+| `results/runs/*.json`, `results/metrics_baselines.json`, `results/summary.json`, `results/tables.md` | yes (the published numbers) | `train_nn.py`, `run_baselines.py`, `summarize.py` |
+| `demo/index.html`, `presentation/charts/*.png`, `results/example_forecast.png` | yes | `export_demo.py`, `make_charts.py`, `predict.py --plot` |
+| `data/processed/` | no | `data.py` |
+| `results/preds/*.npy` (test forecasts) | no | `run_baselines.py`, `train_nn.py` |
+| `results/lightgbm_model.txt`, `results/lightgbm_recursive_model.txt` | no | `run_baselines.py` |
+| `checkpoints/*.pt` | no | `train_nn.py` |
+| `logs/` | no | `run_all.sh` |
+
+`run_all.sh` skips a step only when every output of that step exists. For a neural run that means `results/runs/TAG.json`, `results/preds/TAG.npy` and `checkpoints/TAG.pt`; for the baselines, `results/metrics_baselines.json`, the four baseline arrays and both LightGBM model files. The repo has the JSON files but not the arrays, model files or checkpoints, so on a fresh clone every step runs and all of the files above are rebuilt. The charts, the demo page, the steady vs. intermittent table in `report_tables.py` and `predict.py` all need those rebuilt files.
+
+A rerun overwrites the published JSON files, charts and demo page. To compare a rerun with the published numbers use `git diff --stat results/ demo/ presentation/charts/`, and to go back to them use `git checkout -- results/ demo/ presentation/charts/`. Small differences in the last digits are possible on other hardware or thread counts.
 
 Any config value can be overridden from the command line, which is how the ablations are run:
 
@@ -120,7 +138,7 @@ python src/predict.py --checkpoint checkpoints/tft_s0.pt --item FOODS_3_586 --st
 python src/export_demo.py   # writes demo/index.html
 ```
 
-Checkpoints are written to `checkpoints/` by `train_nn.py` and are not committed.
+Checkpoints are written to `checkpoints/` by `train_nn.py` (so `bash run_all.sh` or a single `train_nn.py` run creates them) and are not committed.
 
 ## Protocol
 
