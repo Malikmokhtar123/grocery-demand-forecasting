@@ -1,0 +1,25 @@
+{
+  "headline": "LightGBM still wins overall. The TFT is the best neural model",
+  "table_note": "WRMSSE: the M5 weighted, scaled error at item level. MAE and RMSE: units per item per day. MAPE: on store x dept daily totals, since item-level MAPE breaks on zero sales. Train time: 2 shared CPU cores, one seed each.",
+  "analysis_title": "Demand rose 8% in the test month and the neural nets came in low",
+  "analysis_cards": [
+    {
+      "title": "Under-forecasting",
+      "html": "Sales in the test month were 8% above the month before. The MLP, LSTM and TFT came in 12 to 13% low. LightGBM was 6% high."
+    },
+    {
+      "title": "Steady vs. sparse items",
+      "html": "On the 1,534 steady sellers the TFT had the lowest MAE (2.02 vs. 2.06 for LightGBM). On the 2,777 mostly-zero items, the 28-day average did as well as anything."
+    },
+    {
+      "title": "What the TFT looks at",
+      "html": "86% of its weight on past inputs goes to recent sales. For the forecast days it leans on price changes (30%), SNAP days (26%) and price level (22%)."
+    }
+  ],
+  "takeaway_title": "A tuned LightGBM is still the model to beat here",
+  "takeaways": [
+    "Recursive LightGBM had the best WRMSSE (0.820). The TFT and LSTM tied at 0.844, about 3% behind",
+    "The TFT had the lowest MAE of any model and won on steady sellers, but all three neural models under-forecast a month when demand went up",
+    "Next steps: retrain on the most recent weeks, finish the ablations and extra seeds, and try blending the TFT with LightGBM"
+  ]
+}
