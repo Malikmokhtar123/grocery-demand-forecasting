@@ -1,6 +1,7 @@
 #!/bin/bash
 # Reproduces every experiment in the report, in order.
-# Run from the repo root after putting the M5 csv files in data/raw/ (see README).
+# Usage, from the repo root after putting the M5 csv files in data/raw/ (see README):
+#   bash run_all.sh
 # Total time on a 2-core CPU: about 3 hours.
 set -e
 cd "$(dirname "$0")"
