@@ -98,4 +98,8 @@ if __name__ == "__main__":
                                   ["All inputs", "No price features", "No calendar or SNAP", "No item, dept or store IDs"]))
     print("\nHISTORY\n" + ablation(["lstm_L28_s0", "lstm_L56_s0", "lstm_s0"], ["28 days", "56 days", "112 days (default)"]))
     print("\nEFFICIENCY\n" + efficiency())
-    print("\nSEGMENTS\n" + segments())
+    try:
+        print("\nSEGMENTS\n" + segments())
+    except FileNotFoundError as e:
+        # needs data/processed/*.npz and results/preds/*.npy, which are not committed
+        print(f"\nSEGMENTS skipped: {e.filename} not found (run bash run_all.sh first)")
