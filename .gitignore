@@ -1,0 +1,11 @@
+data/raw/
+data/processed/*.npz
+checkpoints/
+logs/
+results/preds/
+results/*_model.txt
+presentation/build/
+presentation/demo_frames/
+presentation/audio/
+*.mp4
+__pycache__/
