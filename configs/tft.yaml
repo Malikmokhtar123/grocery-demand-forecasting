@@ -1,0 +1,13 @@
+model: tft
+L: 112
+loss: tweedie
+tweedie_p: 1.5
+weight_by_scale: true
+lr: 0.002
+batch_size: 256
+samples_per_epoch: 32768
+epochs: 30
+patience: 4
+history_days: 730
+max_minutes: 45
+model_args: {d: 32, heads: 4, dropout: 0.1}

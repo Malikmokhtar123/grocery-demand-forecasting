@@ -1,0 +1,13 @@
+model: mlp
+L: 112
+loss: tweedie
+tweedie_p: 1.5
+weight_by_scale: true
+lr: 0.001
+batch_size: 256
+samples_per_epoch: 32768
+epochs: 30
+patience: 4
+history_days: 730
+max_minutes: 15
+model_args: {hidden: 256, dropout: 0.1}
